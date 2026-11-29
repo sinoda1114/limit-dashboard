@@ -42,10 +42,11 @@ function stopCollector(reason) {
 }
 
 function providerFromLocation() {
-  const href = window.location.href;
-  if (href.includes("cursor.com")) return "cursor";
-  if (href.includes("chatgpt.com/codex")) return "codex";
-  if (href.includes("claude.ai/settings/usage")) return "claude";
+  const host = window.location.hostname;
+  const path = window.location.pathname;
+  if (host === "cursor.com" || host.endsWith(".cursor.com")) return "cursor";
+  if ((host === "chatgpt.com" || host.endsWith(".chatgpt.com")) && path.startsWith("/codex")) return "codex";
+  if (host === "claude.ai" && path.startsWith("/settings/usage")) return "claude";
   return null;
 }
 
