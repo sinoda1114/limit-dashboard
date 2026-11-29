@@ -49,9 +49,16 @@ export async function writeSnapshot(snapshot: ProviderSnapshot) {
 }
 
 export function inferProvider(url = ""): ProviderId | null {
-  if (url.includes("cursor.com")) return "cursor";
-  if (url.includes("chatgpt.com/codex")) return "codex";
-  if (url.includes("claude.ai/settings/usage")) return "claude";
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return null;
+  }
+  const host = u.hostname;
+  if (host === "cursor.com" || host.endsWith(".cursor.com")) return "cursor";
+  if ((host === "chatgpt.com" || host.endsWith(".chatgpt.com")) && u.pathname.startsWith("/codex")) return "codex";
+  if (host === "claude.ai" && u.pathname.startsWith("/settings/usage")) return "claude";
   return null;
 }
 
